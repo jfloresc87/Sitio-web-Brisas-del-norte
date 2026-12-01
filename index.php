@@ -147,7 +147,7 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
       };
       $description = sanitize_rich_text($description);
       $descriptionText = html_entity_decode(
-        strip_tags(preg_replace('/<\/(?:p|div|li)>/i', ' ', $description)),
+        strip_tags(preg_replace('/<(?:br)\b[^>]*>|<\/(?:p|div|li)>/i', "\n", $description)),
         ENT_QUOTES | ENT_HTML5,
         'UTF-8'
       );
