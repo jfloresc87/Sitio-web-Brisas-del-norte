@@ -170,7 +170,22 @@ $nav = fn($k, $label, $extra = '') => '<a class="nav-link'.($s === $k && !$extra
       <div class="col-md-8"><label class="form-label">Título de la noticia</label><input name="title" class="form-control" required maxlength="150" value="<?= e($n['title'] ?? '') ?>"></div>
       <div class="col-12"><label class="form-label">Resumen SEO <small class="text-muted">(se muestra en la tarjeta; <span id="seoCount">0</span>/160)</small></label>
         <input name="seo" id="seo" class="form-control" required minlength="10" maxlength="160" value="<?= e($n['seo'] ?? '') ?>"></div>
-      <div class="col-12"><label class="form-label">Descripción</label><textarea name="body" class="form-control" rows="8" required minlength="10"><?= e($n['body'] ?? '') ?></textarea></div>
+      <div class="col-12"><label class="form-label">Descripción</label>
+        <div class="rich-text-editor" data-rich-text-editor data-minlength="10">
+          <div class="rich-text-toolbar" role="toolbar" aria-label="Formato de descripción">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="bold" aria-label="Negrita" title="Negrita"><strong>N</strong></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="italic" aria-label="Cursiva" title="Cursiva"><em>C</em></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="underline" aria-label="Subrayado" title="Subrayado"><u>S</u></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertUnorderedList" aria-label="Lista con viñetas" title="Lista con viñetas">• Lista</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertOrderedList" aria-label="Lista numerada" title="Lista numerada">1. Lista</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink" aria-label="Insertar hipervínculo" title="Insertar hipervínculo">Enlace</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="unlink" aria-label="Quitar hipervínculo" title="Quitar hipervínculo">Quitar enlace</button>
+          </div>
+          <div class="form-control rich-text-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción"><?= sanitize_rich_text($n['body'] ?? '') ?></div>
+          <textarea name="body" class="d-none" data-rich-text-value><?= e($n['body'] ?? '') ?></textarea>
+        </div>
+        <div class="form-text">Selecciona el texto y usa “Enlace” para agregar un hipervínculo.</div>
+      </div>
       <div class="col-12"><label class="form-label">Imagen o video <small class="text-muted">(JPG, PNG, WEBP, MP4 o WEBM · máx. 50 MB<?= $n ? ' · deja vacío para conservar el actual' : '' ?>)</small></label>
         <input type="file" name="media" id="media" class="form-control" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" <?= $n ? '' : 'required' ?>>
         <?php if ($n): ?><div class="mt-2"><?= $n['media_type']==='video' ? '<video src="/'.e($n['media_path']).'" height="90" controls preload="none"></video>' : '<img class="thumb-sm" src="/'.e($n['media_path']).'" alt="">' ?></div><?php endif; ?>
@@ -201,7 +216,22 @@ $nav = fn($k, $label, $extra = '') => '<a class="nav-link'.($s === $k && !$extra
       <div class="col-md-6"><label class="form-label">Título</label><input name="title" class="form-control" required maxlength="120" value="<?= e($v['title'] ?? '') ?>"></div>
       <div class="col-md-4"><label class="form-label">Valor (texto libre)</label><input name="price_text" class="form-control" maxlength="120" placeholder="$8.000 la hora" value="<?= e($v['price_text'] ?? '') ?>"></div>
       <div class="col-md-2"><label class="form-label">Orden</label><input type="number" name="sort_order" class="form-control" value="<?= (int)($v['sort_order'] ?? 0) ?>"></div>
-      <div class="col-12"><label class="form-label">Descripción / condiciones</label><textarea name="description" class="form-control" rows="5"><?= e($v['description'] ?? '') ?></textarea></div>
+      <div class="col-12"><label class="form-label">Descripción / condiciones</label>
+        <div class="rich-text-editor" data-rich-text-editor>
+          <div class="rich-text-toolbar" role="toolbar" aria-label="Formato de descripción">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="bold" aria-label="Negrita" title="Negrita"><strong>N</strong></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="italic" aria-label="Cursiva" title="Cursiva"><em>C</em></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="underline" aria-label="Subrayado" title="Subrayado"><u>S</u></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertUnorderedList" aria-label="Lista con viñetas" title="Lista con viñetas">• Lista</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertOrderedList" aria-label="Lista numerada" title="Lista numerada">1. Lista</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink" aria-label="Insertar hipervínculo" title="Insertar hipervínculo">Enlace</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="unlink" aria-label="Quitar hipervínculo" title="Quitar hipervínculo">Quitar enlace</button>
+          </div>
+          <div class="form-control rich-text-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción / condiciones"><?= sanitize_rich_text($v['description'] ?? '') ?></div>
+          <textarea name="description" class="d-none" data-rich-text-value><?= e($v['description'] ?? '') ?></textarea>
+        </div>
+        <div class="form-text">Selecciona el texto y usa “Enlace” para agregar un hipervínculo.</div>
+      </div>
       <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="whatsapp" id="wa" value="1" <?= !empty($v['whatsapp']) ? 'checked' : '' ?>><label class="form-check-label" for="wa">Mostrar botón “Agendar por WhatsApp”</label></div></div>
       <div class="col-md-6"><label class="form-label">Imagen de condiciones / reglas</label><input type="file" name="cond" class="form-control" accept="image/jpeg,image/png,image/webp">
         <?php if (!empty($v['cond_image'])): ?><div class="mt-2 d-flex align-items-center gap-3"><img class="thumb-sm" src="/<?= e($v['cond_image']) ?>" alt=""><label class="small"><input type="checkbox" name="rm_cond" value="1"> Quitar</label></div><?php endif; ?></div>
@@ -289,6 +319,7 @@ $nav = fn($k, $label, $extra = '') => '<a class="nav-link'.($s === $k && !$extra
 <?php endif; endif; ?>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php if (($s === 'noticias' && (($_GET['edit'] ?? '') === 'new' || isset($n))) || ($s === 'servicios' && (($_GET['edit'] ?? '') === 'new' || isset($v)))): ?><script src="/assets/js/rich-text-editor.js?v=<?= filemtime(__DIR__.'/../assets/js/rich-text-editor.js') ?>"></script><?php endif; ?>
 <script>
 const themeToggle=document.getElementById('themeToggle');
 function syncThemeControl(){const dark=document.documentElement.dataset.theme==='dark';themeToggle.setAttribute('aria-label',dark?'Cambiar a modo claro':'Cambiar a modo oscuro');themeToggle.setAttribute('title',dark?'Cambiar a modo claro':'Cambiar a modo oscuro');themeToggle.setAttribute('aria-pressed',String(dark));}

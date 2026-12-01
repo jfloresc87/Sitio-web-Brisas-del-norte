@@ -45,6 +45,76 @@ function flash(?string $m = null, string $t = 'success') {
 function clean(string $s, int $max = 255): string {
   $s = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s)); return mb_substr($s, 0, $max);
 }
+function sanitize_rich_text_href(string $href): ?string {
+  $href = trim($href);
+  if ($href === '' || preg_match('/[\x00-\x20\x7F\\\\]/', $href)) return null;
+  $parts = parse_url($href);
+  if ($parts === false) return null;
+  $scheme = strtolower((string)($parts['scheme'] ?? ''));
+  if ($scheme !== '') {
+    if (!in_array($scheme, ['http', 'https', 'mailto'], true)) return null;
+    if (in_array($scheme, ['http', 'https'], true) && empty($parts['host'])) return null;
+    if ($scheme === 'mailto' && empty($parts['path'])) return null;
+  }
+  return $href;
+}
+function sanitize_rich_text(string $html): string {
+  if (!class_exists('DOMDocument')) throw new RuntimeException('No está disponible el componente necesario para procesar el formato de texto.');
+  $previousErrors = libxml_use_internal_errors(true);
+  $document = new DOMDocument('1.0', 'UTF-8');
+  try {
+    $loaded = $document->loadHTML(
+      '<?xml encoding="UTF-8"><!doctype html><html><head><meta charset="utf-8"></head><body><div id="rich-text-root">'.$html.'</div></body></html>',
+      LIBXML_NONET
+    );
+  } finally {
+    libxml_clear_errors();
+    libxml_use_internal_errors($previousErrors);
+  }
+  if (!$loaded) throw new RuntimeException('No se pudo procesar el formato de la descripción.');
+  $root = null;
+  foreach ($document->getElementsByTagName('div') as $div) {
+    if ($div->getAttribute('id') === 'rich-text-root') { $root = $div; break; }
+  }
+  if (!$root) throw new RuntimeException('No se pudo procesar el formato de la descripción.');
+
+  $allowed = ['p', 'div', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a'];
+  $discard = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template'];
+  $sanitizeChildren = function (DOMNode $parent) use (&$sanitizeChildren, $document, $allowed, $discard): void {
+    $children = [];
+    foreach ($parent->childNodes as $child) $children[] = $child;
+    foreach ($children as $child) {
+      if ($child->nodeType === XML_COMMENT_NODE) { $parent->removeChild($child); continue; }
+      if ($child->nodeType !== XML_ELEMENT_NODE) continue;
+      $tag = strtolower($child->nodeName);
+      if (in_array($tag, $discard, true)) { $parent->removeChild($child); continue; }
+      $sanitizeChildren($child);
+      if (!in_array($tag, $allowed, true)) {
+        $fragment = $document->createDocumentFragment();
+        while ($child->firstChild) $fragment->appendChild($child->firstChild);
+        $parent->replaceChild($fragment, $child);
+        continue;
+      }
+      $href = $tag === 'a' ? sanitize_rich_text_href($child->getAttribute('href')) : null;
+      $attributes = [];
+      foreach ($child->attributes as $attribute) $attributes[] = $attribute->name;
+      foreach ($attributes as $attribute) $child->removeAttribute($attribute);
+      if ($tag === 'a' && $href !== null) {
+        $child->setAttribute('href', $href);
+        $child->setAttribute('target', '_blank');
+        $child->setAttribute('rel', 'noopener noreferrer');
+      } elseif ($tag === 'a') {
+        $fragment = $document->createDocumentFragment();
+        while ($child->firstChild) $fragment->appendChild($child->firstChild);
+        $parent->replaceChild($fragment, $child);
+      }
+    }
+  };
+  $sanitizeChildren($root);
+  $result = '';
+  foreach ($root->childNodes as $child) $result .= $document->saveHTML($child);
+  return trim($result);
+}
 /* Contraseña: 8+ caracteres, mayúscula, minúscula, número y especial */
 function pass_ok(string $p): bool {
   return strlen($p) >= 8 && preg_match('/[A-Z]/', $p) && preg_match('/[a-z]/', $p)

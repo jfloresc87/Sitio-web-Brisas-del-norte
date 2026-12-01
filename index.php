@@ -103,7 +103,7 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
     <?php foreach ($TIPOS_NOTICIA as $t): ?><button class="btn btn-chip" data-filter="<?= e($t) ?>"><?= e($t) ?></button><?php endforeach; ?>
   </div>
   <div class="row g-4" id="newsGrid">
-    <?php foreach ($news as $n): $mp = '/'.$n['media_path']; $newsType = $n['type'] === 'Asambleas' ? 'Asambleas y Reuniones' : $n['type']; ?>
+    <?php foreach ($news as $n): $mp = '/'.$n['media_path']; $newsType = $n['type'] === 'Asambleas' ? 'Asambleas y Reuniones' : $n['type']; $newsBody = sanitize_rich_text((string)$n['body']); ?>
     <div class="col-md-6 col-lg-4 news-item" data-type="<?= e($newsType) ?>">
       <article class="card h-100 news-card" role="button" tabindex="0" data-news="<?= (int)$n['id'] ?>">
         <div class="thumb">
@@ -116,7 +116,7 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
       </article>
       <div class="d-none" id="nb-<?= (int)$n['id'] ?>"
            data-title="<?= e($n['title']) ?>" data-type="<?= e($newsType) ?>" data-date="<?= date('d/m/Y', strtotime($n['created_at'])) ?>"
-           data-media="<?= e($mp) ?>" data-mtype="<?= e($n['media_type']) ?>"><?= nl2br(e($n['body'])) ?></div>
+           data-media="<?= e($mp) ?>" data-mtype="<?= e($n['media_type']) ?>"><?= $newsBody ?></div>
     </div>
     <?php endforeach; ?>
   </div>
@@ -145,6 +145,12 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
         'certificados' => 'Solicita información sobre el certificado de residencia y consulta horarios, valores y requisitos.',
         default => 'Conoce este servicio comunitario y contáctanos para resolver tus dudas.',
       };
+      $description = sanitize_rich_text($description);
+      $descriptionText = html_entity_decode(
+        strip_tags(preg_replace('/<\/(?:p|div|li)>/i', ' ', $description)),
+        ENT_QUOTES | ENT_HTML5,
+        'UTF-8'
+      );
       $fixedCondition = match ($serviceKind) {
         'cancha' => 'uploads/services/condiciones-cancha.jpg',
         'sede' => 'uploads/services/condiciones-sede.jpg',
@@ -185,7 +191,7 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
         <div class="svc-card-body">
           <h3 class="h4"><?= e($title) ?></h3>
           <?php if ($s['price_text']): ?><span class="price"><?= e($s['price_text']) ?></span><?php endif; ?>
-          <p><?= e($description) ?></p>
+          <p><?= e($descriptionText) ?></p>
           <span class="svc-open-label">Ver detalles y galería <span aria-hidden="true">↗</span></span>
         </div>
       </button>
@@ -202,7 +208,7 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-        <p class="mb-2" id="serviceModalDescription"></p>
+        <div class="mb-2" id="serviceModalDescription"></div>
         <p class="price d-none mb-3" id="serviceModalPrice"></p>
         <div class="service-gallery-controls d-none" id="serviceGalleryControls">
           <button type="button" class="btn btn-outline-sea btn-sm" id="serviceGalleryPrevious" aria-label="Ver imagen anterior">‹ Anterior</button>

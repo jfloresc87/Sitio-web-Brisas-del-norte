@@ -8,9 +8,13 @@ try {
   switch ($a) {
   case 'news_save':
     $id = (int)($_POST['id'] ?? 0); $type = $_POST['type'] ?? ''; $title = clean($_POST['title'] ?? '', 150);
-    $seo = clean($_POST['seo'] ?? '', 160); $body = trim($_POST['body'] ?? '');
+    $seo = clean($_POST['seo'] ?? '', 160);
+    $rawBody = $_POST['body'] ?? '';
+    if (!is_string($rawBody)) throw new Exception('La descripción de la noticia no es válida.');
+    $body = sanitize_rich_text($rawBody);
+    $bodyText = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     if (!in_array($type, $TIPOS_NOTICIA, true)) throw new Exception('Elige un tipo de noticia.');
-    if (mb_strlen($title) < 4 || mb_strlen($seo) < 10 || mb_strlen($body) < 10) throw new Exception('Completa título, resumen SEO (mín. 10 caracteres) y descripción.');
+    if (mb_strlen($title) < 4 || mb_strlen($seo) < 10 || mb_strlen(trim($bodyText)) < 10) throw new Exception('Completa título, resumen SEO (mín. 10 caracteres) y descripción.');
     $file = $_FILES['media'] ?? null; $has = $file && $file['error'] !== UPLOAD_ERR_NO_FILE;
     if (!$id && !$has) throw new Exception('Debes subir una imagen o un video.');
     $path = null; $mt = null;
@@ -34,7 +38,11 @@ try {
   case 'svc_save':
     $id = (int)($_POST['id'] ?? 0); $title = clean($_POST['title'] ?? '', 120);
     if (mb_strlen($title) < 3) throw new Exception('El servicio necesita un título.');
-    $price = clean($_POST['price_text'] ?? '', 120); $desc = trim($_POST['description'] ?? ''); $wa = empty($_POST['whatsapp']) ? 0 : 1; $ord = (int)($_POST['sort_order'] ?? 0);
+    $price = clean($_POST['price_text'] ?? '', 120);
+    $rawDescription = $_POST['description'] ?? '';
+    if (!is_string($rawDescription)) throw new Exception('La descripción del servicio no es válida.');
+    $desc = sanitize_rich_text($rawDescription);
+    $wa = empty($_POST['whatsapp']) ? 0 : 1; $ord = (int)($_POST['sort_order'] ?? 0);
     $cur = ['cond_image'=>null,'gallery'=>'[]'];
     if ($id) { $q = $pdo->prepare("SELECT * FROM services WHERE id=?"); $q->execute([$id]); $cur = $q->fetch() ?: throw new Exception('Servicio no encontrado.'); }
     $gal = json_decode($cur['gallery'] ?: '[]', true) ?: [];

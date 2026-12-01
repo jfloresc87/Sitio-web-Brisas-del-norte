@@ -208,7 +208,7 @@ if (serviceModalElement) {
   $$('[data-service-trigger]').forEach(trigger => trigger.addEventListener('click', () => {
     activeServiceTrigger = trigger;
     $('#serviceModalTitle').textContent = trigger.dataset.title;
-    $('#serviceModalDescription').textContent = trigger.dataset.description;
+    $('#serviceModalDescription').innerHTML = trigger.dataset.description;
     const price = $('#serviceModalPrice');
     price.textContent = trigger.dataset.price;
     price.classList.toggle('d-none', !trigger.dataset.price);
