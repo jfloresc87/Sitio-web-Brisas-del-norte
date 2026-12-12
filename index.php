@@ -105,7 +105,7 @@ $wa = preg_replace('/\D/', '', $JUNTA['whatsapp']);
   <div class="row g-4" id="newsGrid">
     <?php foreach ($news as $n): $mp = '/'.$n['media_path']; $newsType = $n['type'] === 'Asambleas' ? 'Asambleas y Reuniones' : $n['type']; $newsBody = sanitize_rich_text((string)$n['body']); ?>
     <div class="col-md-6 col-lg-4 news-item" data-type="<?= e($newsType) ?>">
-      <article class="card h-100 news-card" role="button" tabindex="0" data-news="<?= (int)$n['id'] ?>">
+      <article id="noticia-<?= (int)$n['id'] ?>" class="card h-100 news-card" role="button" tabindex="0" data-news="<?= (int)$n['id'] ?>">
         <div class="thumb">
           <?php if ($n['media_type']==='video'): ?><video src="<?= e($mp) ?>#t=0.5" preload="metadata" muted playsinline></video><span class="play">▶</span>
           <?php else: ?><img src="<?= e($mp) ?>" alt="" loading="lazy"><?php endif; ?>

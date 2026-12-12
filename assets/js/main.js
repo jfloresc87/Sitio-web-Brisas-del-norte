@@ -111,18 +111,54 @@ $$('#newsFilters [data-filter]').forEach(b => b.addEventListener('click', () => 
 }));
 $('#newsMore')?.addEventListener('click', () => { shown += PAGE; renderNews(); });
 renderNews();
-const nm = new bootstrap.Modal('#newsModal');
-function openNews(id) {
-  const d = $('#nb-' + id); if (!d) return;
+const newsModalElement = $('#newsModal');
+const nm = new bootstrap.Modal(newsModalElement);
+let newsHistoryEntry = false;
+function newsIdFromUrl() {
+  return new URLSearchParams(window.location.search).get('noticia');
+}
+function openNews(id, updateUrl = false) {
+  const newsId = String(id);
+  if (!/^\d+$/.test(newsId)) return;
+  const d = document.getElementById('nb-' + newsId);
+  if (!d) return;
+  if (updateUrl && newsIdFromUrl() !== newsId) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('noticia', newsId);
+    history.pushState({newsModal:true}, '', url);
+    newsHistoryEntry = true;
+  }
   $('#nmTitle').textContent = d.dataset.title; $('#nmType').textContent = d.dataset.type; $('#nmDate').textContent = d.dataset.date;
   $('#nmBody').innerHTML = d.innerHTML;
   $('#nmMedia').innerHTML = d.dataset.mtype === 'video'
     ? `<video src="${d.dataset.media}" controls playsinline preload="metadata"></video>` : `<img src="${d.dataset.media}" alt="">`;
   nm.show();
 }
-$$('[data-news]').forEach(c => { c.addEventListener('click', () => openNews(c.dataset.news));
-  c.addEventListener('keydown', e => { if (e.key === 'Enter') openNews(c.dataset.news); }); });
-$('#newsModal').addEventListener('hidden.bs.modal', () => $('#nmMedia').innerHTML = '');
+$$('[data-news]').forEach(c => {
+  c.addEventListener('click', () => openNews(c.dataset.news, true));
+  c.addEventListener('keydown', e => { if (e.key === 'Enter') openNews(c.dataset.news, true); });
+});
+newsModalElement.addEventListener('hidden.bs.modal', () => {
+  $('#nmMedia').innerHTML = '';
+  if (newsHistoryEntry) {
+    newsHistoryEntry = false;
+    history.back();
+    return;
+  }
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('noticia')) {
+    url.searchParams.delete('noticia');
+    history.replaceState(history.state, '', url);
+  }
+});
+window.addEventListener('popstate', event => {
+  const id = newsIdFromUrl();
+  newsHistoryEntry = Boolean(id && event.state?.newsModal);
+  if (id) openNews(id);
+  else if (newsModalElement.classList.contains('show')) nm.hide();
+});
+const linkedNewsId = newsIdFromUrl();
+if (linkedNewsId) openNews(linkedNewsId);
 
 /* ---- Servicios: galería y detalles en modal ---- */
 const serviceModalElement = $('#serviceModal');
