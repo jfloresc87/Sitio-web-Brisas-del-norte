@@ -363,6 +363,61 @@ section[id],header[id]{scroll-margin-top:82px}
 .foot{background:linear-gradient(110deg,var(--sea-d),#253846);letter-spacing:.015em}
 .modal-content{backdrop-filter:blur(14px)}
 
+.fair-page{
+  position:relative;display:flex;min-height:100vh;flex-direction:column;overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(var(--sea-rgb),.2),transparent 34rem),
+    radial-gradient(ellipse at 82% 78%,rgba(227,138,112,.16),transparent 30rem),
+    var(--surface-alt)
+}
+.fair-page::before{
+  position:fixed;inset:0;pointer-events:none;content:"";
+  background-image:radial-gradient(rgba(var(--sea-rgb),.24) .7px,transparent .7px);
+  background-size:24px 24px;mask-image:linear-gradient(135deg,rgba(0,0,0,.55),transparent 62%)
+}
+.fair-nav{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  width:min(1280px,calc(100% - 32px));margin:16px auto 0;padding:.7rem 1rem;
+  border:1px solid rgba(var(--sea-rgb),.15);border-radius:22px;
+  background:color-mix(in srgb,var(--surface) 76%,transparent);
+  box-shadow:var(--shadow-sm);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.fair-brand{display:flex;align-items:center;gap:.75rem;color:var(--ink);font-family:"Outfit","DM Sans",sans-serif;font-weight:800;line-height:1.15;text-decoration:none}
+.fair-brand img{object-fit:contain;filter:drop-shadow(0 3px 7px rgba(0,0,0,.14))}
+.fair-brand small{display:block;margin-top:.2rem;color:var(--muted);font-family:"DM Sans",sans-serif;font-size:.75rem;font-weight:600}
+.fair-main{position:relative;z-index:1;display:grid;flex:1;place-items:center;padding:clamp(2rem,7vw,6rem) 1rem}
+.fair-card{
+  position:relative;width:min(760px,100%);overflow:hidden;padding:clamp(2rem,7vw,5rem) clamp(1.25rem,6vw,4.5rem);
+  border:1px solid rgba(var(--sea-rgb),.19);border-radius:2rem;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);box-shadow:var(--shadow-lg);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);text-align:center
+}
+.fair-card::before{position:absolute;inset:0 12% auto;height:1px;content:"";background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
+.fair-kicker{display:inline-block;padding:.42rem .9rem;border:1px solid rgba(var(--sea-rgb),.16);border-radius:999px;background:rgba(var(--sea-rgb),.07);color:var(--sea);font-size:.75rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.fair-mark{display:grid;width:74px;height:74px;place-items:center;margin:1.7rem auto .7rem;border:1px solid rgba(227,138,112,.33);border-radius:24px;background:linear-gradient(145deg,rgba(255,211,110,.37),rgba(227,138,112,.18));box-shadow:0 12px 32px rgba(199,104,80,.15),inset 0 1px 0 rgba(255,255,255,.75);color:var(--sun-d);font-size:2rem}
+.fair-card h1{margin:0;color:var(--sea);font-size:clamp(2.6rem,8vw,5rem);font-weight:800;letter-spacing:-.06em;line-height:1.05;text-shadow:0 8px 30px rgba(var(--sea-rgb),.12)}
+.fair-card p{max-width:510px;margin:1rem auto 1.8rem;color:var(--muted);font-size:clamp(1rem,2.4vw,1.2rem)}
+.fair-card .btn{min-width:220px}
+.fair-back{display:block;width:max-content;max-width:100%;margin:1.35rem auto 0;color:var(--muted);font-size:.9rem;font-weight:600;text-decoration:none}
+.fair-back:hover{color:var(--sea)}
+.fair-modal .modal-content{overflow:hidden;border:1px solid rgba(var(--sea-rgb),.18)!important;background:color-mix(in srgb,var(--surface) 93%,transparent)}
+.fair-modal .modal-header{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(16px)}
+.fair-modal .modal-body{padding:.75rem;background:var(--surface-alt)}
+.fair-form-frame{display:block;width:100%;height:min(73vh,850px);min-height:480px;border:0;border-radius:.65rem;background:#fff}
+.fair-modal .modal-footer{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+@media (max-width:575.98px){
+  .fair-nav{width:calc(100% - 20px);margin-top:10px;padding:.55rem .7rem;border-radius:17px}
+  .fair-brand{gap:.5rem;font-size:.9rem}
+  .fair-brand img{width:38px;height:38px}
+  .fair-brand small{font-size:.68rem}
+  .fair-card{border-radius:1.5rem}
+  .fair-kicker{font-size:.65rem;letter-spacing:.08em}
+  .fair-modal .modal-dialog{margin:.5rem}
+  .fair-form-frame{height:70vh;min-height:400px}
+  .fair-modal .modal-footer{align-items:stretch}
+  .fair-modal .modal-footer>*{width:100%;text-align:center}
+}
+
 @media (max-width:767.98px){
   section[id],header[id]{scroll-margin-top:70px}
   .hero-over{padding-top:7rem}
